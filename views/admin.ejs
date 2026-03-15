@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>数据管理 - 导航链接后台</title>
+  <style>
+    /* ==================== 主题配置 ==================== */
+    
+    :root {
+      --bg-body: #f8fafc;
+      --bg-header: #ffffff;
+      --bg-container: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-hover: #f1f5f9;
+      --bg-input: #ffffff;
+      --text-primary: #1e293b;
+      --text-secondary: #64748b;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --accent-light: #eff6ff;
+      --success: #22c55e;
+      --success-light: #f0fdf4;
+      --danger: #ef4444;
+      --danger-light: #fef2f2;
+      --warning: #f59e0b;
+      --warning-light: #fffbeb;
+      --border: #e2e8f0;
+      --border-hover: #cbd5e1;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.1);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    /* ==================== 基础样式 ==================== */
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+      background: var(--bg-body);
+      color: var(--text-primary);
+      min-height: 100vh;
+      line-height: 1.6;
+      direction: ltr;
+      text-align: left;
+    }
+
+    /* ==================== 头部 ==================== */
+    
+    .header {
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-title h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .header-badge {
+      background: var(--accent-light);
+      color: var(--accent);
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    /* ==================== 主容器 ==================== */
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    /* ==================== 统计卡片 ==================== */
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--bg-container);
+      border-radius: var(--radius);
+      padding: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.success { color: var(--success); }
+
+    /* ==================== 网站信息编辑面板 ==================== */
+    
+    .site-info-panel {
+      background: var(--bg-container);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+      overflow: hidden;
+    }
+
+    .site-info-panel .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+    }
+
+    .site-info-panel .panel-body {
+      padding: 20px;
+    }
+
+    .site-info-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .site-info-form .form-group {
+      margin-bottom: 0;
+    }
+
+    .site-info-form .form-group.full-width {
+      grid-column: 1 / -1;
+    }
+
+    /* ==================== 面板布局 ==================== */
+    
+    .panels {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+    }
+
+    /* ==================== 分类面板 ==================== */
+    
+    .panel {
+      background: var(--bg-container);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+    }
+
+    .panel-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-body {
+      padding: 12px;
+      max-height: calc(100vh - 300px);
+      overflow-y: auto;
+    }
+
+    /* 分类列表 */
+    .category-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .category-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid transparent;
+    }
+
+    .category-item:hover {
+      background: var(--bg-card);
+    }
+
+    .category-item.active {
+      background: var(--accent-light);
+      border-color: var(--accent);
+    }
+
+    .category-icon {
+      font-size: 1.1rem;
+    }
+
+    .category-name {
+      flex: 1;
+      font-size: 0.9rem;
+    }
+
+    .category-count {
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+    }
+
+    .category-item.active .category-count {
+      background: var(--accent);
+      color: white;
+    }
+
+    /* ==================== 链接面板 ==================== */
+    
+    .links-panel .panel-header {
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .links-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      position: relative;
+    }
+
+    .search-input {
+      padding: 8px 12px 8px 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      width: 200px;
+      background: var(--bg-input);
+      transition: all 0.2s;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    /* 链接表格 */
+    .links-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .links-table th,
+    .links-table td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .links-table th {
+      background: var(--bg-card);
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .links-table tr:hover td {
+      background: var(--bg-card);
+    }
+
+    .link-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: contain;
+      vertical-align: middle;
+    }
+
+    .link-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .link-url {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .link-description {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      max-width: 300px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .link-category-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      background: var(--bg-card);
+      border-radius: 20px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .link-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    /* ==================== 按钮 ==================== */
+    
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      padding: 6px 10px;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger-light);
+    }
+
+    .btn-icon {
+      padding: 6px 10px;
+      background: transparent;
+      color: var(--text-secondary);
+    }
+
+    .btn-icon:hover {
+      background: var(--bg-card);
+      color: var(--text-primary);
+    }
+
+    /* ==================== 模态框 ==================== */
+    
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-container);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.2s ease;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .modal-header {
+      padding: 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: var(--bg-card);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-size: 1.2rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* ==================== 表单 ==================== */
+    
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      transition: all 0.2s;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .form-input:focus,
+    .form-select:focus,
+    .form-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-light);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* ==================== 提示消息 ==================== */
+    
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 14px 20px;
+      background: var(--bg-container);
+      border-radius: var(--radius-sm);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 2000;
+      animation: toastIn 0.3s ease;
+      border-left: 4px solid var(--success);
+    }
+
+    .toast.error {
+      border-left-color: var(--danger);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== 空状态 ==================== */
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon {
+      font-size: 3rem;
+      margin-bottom: 16px;
+    }
+
+    /* ==================== 响应式 ==================== */
+    
+    @media (max-width: 900px) {
+      .panels {
+        grid-template-columns: 1fr;
+      }
+
+      .panel-body {
+        max-height: 300px;
+      }
+
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+
+      .links-table th:nth-child(4),
+      .links-table td:nth-child(4) {
+        display: none;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .header {
+        flex-direction: column;
+        gap: 12px;
+        align-items: stretch;
+      }
+
+      .header-actions {
+        justify-content: center;
+      }
+
+      .links-toolbar {
+        width: 100%;
+      }
+
+      .search-input {
+        width: 100%;
+      }
+
+      .links-table th:nth-child(3),
+      .links-table td:nth-child(3) {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 头部 -->
+  <header class="header">
+    <div class="header-title">
+      <h1>📊 数据管理</h1>
+      <span class="header-badge">管理后台</span>
+    </div>
+    <div class="header-actions">
+      <a href="/" class="btn btn-secondary" target="_blank">👁️ 预览页面</a>
+      <button class="btn btn-primary" onclick="openAddLinkModal()">➕ 添加链接</button>
+    </div>
+  </header>
+
+  <!-- 主容器 -->
+  <main class="container">
+    <!-- 统计卡片 -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">总链接数</div>
+        <div class="stat-value accent" id="totalLinks">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">分类数量</div>
+        <div class="stat-value success" id="totalCategories">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">最近更新</div>
+        <div class="stat-value" style="font-size: 1rem; padding-top: 8px;" id="lastUpdate">-</div>
+      </div>
+    </div>
+
+    <!-- 网站信息编辑面板 -->
+    <div class="site-info-panel">
+      <div class="panel-header">
+        <span class="panel-title">🌐 网站信息</span>
+        <button class="btn btn-primary btn-sm" onclick="saveSiteInfo()">💾 保存</button>
+      </div>
+      <div class="panel-body">
+        <div class="site-info-form">
+          <div class="form-group">
+            <label class="form-label">网站名称</label>
+            <input type="text" id="siteTitle" class="form-input" placeholder="请输入网站名称" style="direction: ltr !important; text-align: left !important; unicode-bidi: embed;">
+          </div>
+          <div class="form-group">
+            <label class="form-label">副标题</label>
+            <input type="text" id="siteSubtitle" class="form-input" placeholder="请输入副标题">
+          </div>
+          <div class="form-group">
+            <label class="form-label">作者</label>
+            <input type="text" id="siteAuthor" class="form-input" placeholder="请输入作者名称">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">网站简介（SEO描述）</label>
+            <textarea id="siteDescription" class="form-textarea" rows="3" placeholder="请输入网站简介，用于搜索引擎展示"></textarea>
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label">关键词（SEO Keywords）</label>
+            <input type="text" id="siteKeywords" class="form-input" placeholder="多个关键词用英文逗号分隔，如：导航,工具,AI,效率">
+            <small style="color: var(--text-muted); font-size: 0.75rem; margin-top: 4px; display: block;">用于搜索引擎优化，建议3-5个核心关键词</small>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 面板布局 -->
+    <div class="panels">
+      <!-- 分类面板 -->
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title">📁 分类列表</span>
+          <button class="btn btn-icon" onclick="openAddCategoryModal()" title="添加分类">➕</button>
+        </div>
+        <div class="panel-body">
+          <div class="category-list" id="categoryList"></div>
+        </div>
+      </div>
+
+      <!-- 链接面板 -->
+      <div class="panel links-panel">
+        <div class="panel-header">
+          <span class="panel-title">🔗 链接列表</span>
+          <div class="links-toolbar">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" class="search-input" id="searchInput" placeholder="搜索链接...">
+            </div>
+          </div>
+        </div>
+        <div class="panel-body" style="padding: 0;">
+          <table class="links-table">
+            <thead>
+              <tr>
+                <th>名称</th>
+                <th>网址</th>
+                <th>描述</th>
+                <th>分类</th>
+                <th style="width: 100px;">操作</th>
+              </tr>
+            </thead>
+            <tbody id="linksTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 添加/编辑链接模态框 -->
+  <div class="modal-overlay" id="linkModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="linkModalTitle">添加链接</h3>
+        <button class="modal-close" onclick="closeLinkModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="linkForm">
+          <input type="hidden" id="linkId">
+          <div class="form-group">
+            <label class="form-label">名称 *</label>
+            <input type="text" class="form-input" id="linkName" required placeholder="如：ChatGPT">
+          </div>
+          <div class="form-group">
+            <label class="form-label">网址 *</label>
+            <input type="url" class="form-input" id="linkUrl" required placeholder="https://example.com">
+          </div>
+          <div class="form-group">
+            <label class="form-label">描述</label>
+            <textarea class="form-input" id="linkDescription" placeholder="工具简介..." rows="2"></textarea>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">分类</label>
+              <select class="form-input" id="linkCategory"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">图标URL</label>
+              <input type="text" class="form-input" id="linkIcon" placeholder="自动或手动填写">
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeLinkModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveLink()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 添加分类模态框 -->
+  <div class="modal-overlay" id="categoryModal">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="categoryModalTitle">添加分类</h3>
+        <button class="modal-close" onclick="closeCategoryModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <form id="categoryForm">
+          <input type="hidden" id="categoryId">
+          <div class="form-group">
+            <label class="form-label">分类ID *</label>
+            <input type="text" class="form-input" id="categoryInputId" required placeholder="如：tools（英文）">
+          </div>
+          <div class="form-group">
+            <label class="form-label">分类名称 *</label>
+            <input type="text" class="form-input" id="categoryInputName" required placeholder="如：工具">
+          </div>
+          <div class="form-group">
+            <label class="form-label">图标</label>
+            <input type="text" class="form-input" id="categoryInputIcon" placeholder="如：🔧（emoji）">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeCategoryModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveCategory()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认删除模态框 -->
+  <div class="modal-overlay" id="confirmModal">
+    <div class="modal" style="max-width: 400px;">
+      <div class="modal-header">
+        <h3 class="modal-title">⚠️ 确认删除</h3>
+        <button class="modal-close" onclick="closeConfirmModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage">确定要删除此项吗？此操作无法撤销。</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeConfirmModal()">取消</button>
+        <button class="btn btn-danger" id="confirmBtn" style="background: var(--danger); color: white;">删除</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 数据
+    let navData = {};
+    let currentCategory = 'all';
+    let editingLinkId = null;
+    let editingCategoryId = null;
+
+    // 初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      loadData();
+      initSearch();
+    });
+
+    // 加载数据
+    async function loadData() {
+      try {
+        const response = await fetch('/api/data');
+        navData = await response.json();
+        renderCategories();
+        renderLinks();
+        updateStats();
+        loadSiteInfo();
+      } catch (error) {
+        showToast('加载数据失败', 'error');
+      }
+    }
+
+    // 加载网站信息到表单
+    function loadSiteInfo() {
+      if (navData.site) {
+        document.getElementById('siteTitle').value = navData.site.title || '';
+        document.getElementById('siteSubtitle').value = navData.site.subtitle || '';
+        document.getElementById('siteAuthor').value = navData.site.author || '';
+        document.getElementById('siteDescription').value = navData.site.description || '';
+        document.getElementById('siteKeywords').value = navData.site.keywords || '';
+      }
+    }
+
+    // 保存网站信息
+    async function saveSiteInfo() {
+      const siteInfo = {
+        title: document.getElementById('siteTitle').value.trim(),
+        subtitle: document.getElementById('siteSubtitle').value.trim(),
+        author: document.getElementById('siteAuthor').value.trim(),
+        description: document.getElementById('siteDescription').value.trim(),
+        keywords: document.getElementById('siteKeywords').value.trim()
+      };
+
+      if (!siteInfo.title) {
+        showToast('请输入网站名称', 'error');
+        return;
+      }
+
+      try {
+        const response = await fetch('/api/site-info', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(siteInfo)
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          navData.site = { ...navData.site, ...siteInfo };
+          showToast('网站信息保存成功', 'success');
+        } else {
+          showToast(result.error || '保存失败', 'error');
+        }
+      } catch (error) {
+        showToast('保存失败，请重试', 'error');
+      }
+    }
+
+    // 更新统计
+    function updateStats() {
+      document.getElementById('totalLinks').textContent = navData.links?.length || 0;
+      document.getElementById('totalCategories').textContent = navData.categories?.length || 0;
+      document.getElementById('lastUpdate').textContent = new Date().toLocaleString('zh-CN');
+    }
+
+    // 渲染分类
+    function renderCategories() {
+      const container = document.getElementById('categoryList');
+      const categories = navData.categories || [];
+      
+      // 计算每个分类的链接数
+      const counts = { all: navData.links?.length || 0 };
+      navData.links?.forEach(link => {
+        counts[link.category] = (counts[link.category] || 0) + 1;
+      });
+
+      let html = `
+        <div class="category-item ${currentCategory === 'all' ? 'active' : ''}" onclick="selectCategory('all')">
+          <span class="category-icon">🏠</span>
+          <span class="category-name">全部</span>
+          <span class="category-count">${counts.all}</span>
+        </div>
+      `;
+
+      categories.filter(c => c.id !== 'all').forEach(cat => {
+        html += `
+          <div class="category-item ${currentCategory === cat.id ? 'active' : ''}" onclick="selectCategory('${cat.id}')">
+            <span class="category-icon">${cat.icon}</span>
+            <span class="category-name">${cat.name}</span>
+            <span class="category-count">${counts[cat.id] || 0}</span>
+            <button class="btn btn-icon" onclick="event.stopPropagation(); editCategory('${cat.id}')" title="编辑" style="padding: 2px 6px; opacity: 0.5;">✏️</button>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+
+      // 更新链接表单的分类下拉
+      const select = document.getElementById('linkCategory');
+      select.innerHTML = categories.filter(c => c.id !== 'all').map(cat => 
+        `<option value="${cat.id}">${cat.icon} ${cat.name}</option>`
+      ).join('');
+    }
+
+    // 渲染链接
+    function renderLinks(keyword = '') {
+      const container = document.getElementById('linksTableBody');
+      let links = navData.links || [];
+
+      // 分类筛选
+      if (currentCategory !== 'all') {
+        links = links.filter(link => link.category === currentCategory);
+      }
+
+      // 关键词筛选
+      if (keyword) {
+        const kw = keyword.toLowerCase();
+        links = links.filter(link => 
+          link.name.toLowerCase().includes(kw) ||
+          link.description?.toLowerCase().includes(kw) ||
+          link.url.toLowerCase().includes(kw)
+        );
+      }
+
+      if (links.length === 0) {
+        container.innerHTML = `
+          <tr>
+            <td colspan="5">
+              <div class="empty-state">
+                <div class="icon">📭</div>
+                <p>暂无数据</p>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const categories = navData.categories || [];
+      container.innerHTML = links.map(link => {
+        const cat = categories.find(c => c.id === link.category);
+        return `
+          <tr>
+            <td>
+              <div class="link-name">
+                <img src="${link.icon}" alt="" class="link-icon" onerror="this.style.display='none'">
+                <span>${link.name}</span>
+              </div>
+            </td>
+            <td>
+              <div class="link-url" title="${link.url}">${link.url}</div>
+            </td>
+            <td>
+              <div class="link-description" title="${link.description || ''}">${link.description || '-'}</div>
+            </td>
+            <td>
+              <span class="link-category-badge">${cat?.icon || ''} ${cat?.name || link.category}</span>
+            </td>
+            <td>
+              <div class="link-actions">
+                <button class="btn btn-icon" onclick="editLink(${link.id})" title="编辑">✏️</button>
+                <button class="btn btn-danger" onclick="deleteLink(${link.id})" title="删除">🗑️</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 选择分类
+    function selectCategory(categoryId) {
+      currentCategory = categoryId;
+      renderCategories();
+      renderLinks(document.getElementById('searchInput').value);
+    }
+
+    // 搜索
+    function initSearch() {
+      document.getElementById('searchInput').addEventListener('input', function(e) {
+        renderLinks(e.target.value);
+      });
+    }
+
+    // ========== 链接操作 ==========
+
+    function openAddLinkModal() {
+      editingLinkId = null;
+      document.getElementById('linkModalTitle').textContent = '添加链接';
+      document.getElementById('linkForm').reset();
+      document.getElementById('linkId').value = '';
+      document.getElementById('linkModal').classList.add('active');
+    }
+
+    function closeLinkModal() {
+      document.getElementById('linkModal').classList.remove('active');
+    }
+
+    function editLink(id) {
+      const link = navData.links.find(l => l.id === id);
+      if (!link) return;
+
+      editingLinkId = id;
+      document.getElementById('linkModalTitle').textContent = '编辑链接';
+      document.getElementById('linkId').value = id;
+      document.getElementById('linkName').value = link.name;
+      document.getElementById('linkUrl').value = link.url;
+      document.getElementById('linkDescription').value = link.description || '';
+      document.getElementById('linkCategory').value = link.category;
+      document.getElementById('linkIcon').value = link.icon || '';
+      document.getElementById('linkModal').classList.add('active');
+    }
+
+    async function saveLink() {
+      const id = document.getElementById('linkId').value;
+      const name = document.getElementById('linkName').value.trim();
+      const url = document.getElementById('linkUrl').value.trim();
+      const description = document.getElementById('linkDescription').value.trim();
+      const category = document.getElementById('linkCategory').value;
+      const icon = document.getElementById('linkIcon').value.trim();
+
+      if (!name || !url) {
+        showToast('请填写必填项', 'error');
+        return;
+      }
+
+      const linkData = {
+        id: id ? parseInt(id) : Date.now(),
+        name,
+        url,
+        description,
+        category,
+        icon: icon || `${new URL(url).origin}/favicon.ico`
+      };
+
+      try {
+        const response = await fetch('/api/links', {
+          method: id ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(linkData)
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          showToast(id ? '链接已更新' : '链接已添加');
+          closeLinkModal();
+          loadData();
+        } else {
+          showToast(result.error || '保存失败', 'error');
+        }
+      } catch (error) {
+        showToast('保存失败', 'error');
+      }
+    }
+
+    function deleteLink(id) {
+      document.getElementById('confirmMessage').textContent = '确定要删除这个链接吗？此操作无法撤销。';
+      document.getElementById('confirmBtn').onclick = async () => {
+        try {
+          const response = await fetch('/api/links/' + id, { method: 'DELETE' });
+          const result = await response.json();
+          if (result.success) {
+            showToast('链接已删除');
+            closeConfirmModal();
+            loadData();
+          } else {
+            showToast(result.error || '删除失败', 'error');
+          }
+        } catch (error) {
+          showToast('删除失败', 'error');
+        }
+      };
+      document.getElementById('confirmModal').classList.add('active');
+    }
+
+    // ========== 分类操作 ==========
+
+    function openAddCategoryModal() {
+      editingCategoryId = null;
+      document.getElementById('categoryModalTitle').textContent = '添加分类';
+      document.getElementById('categoryForm').reset();
+      document.getElementById('categoryId').value = '';
+      document.getElementById('categoryModal').classList.add('active');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('categoryModal').classList.remove('active');
+    }
+
+    function editCategory(id) {
+      const cat = navData.categories.find(c => c.id === id);
+      if (!cat) return;
+
+      editingCategoryId = id;
+      document.getElementById('categoryModalTitle').textContent = '编辑分类';
+      document.getElementById('categoryId').value = id;
+      document.getElementById('categoryInputId').value = cat.id;
+      document.getElementById('categoryInputName').value = cat.name;
+      document.getElementById('categoryInputIcon').value = cat.icon || '';
+      document.getElementById('categoryModal').classList.add('active');
+    }
+
+    async function saveCategory() {
+      const originalId = document.getElementById('categoryId').value;
+      const id = document.getElementById('categoryInputId').value.trim();
+      const name = document.getElementById('categoryInputName').value.trim();
+      const icon = document.getElementById('categoryInputIcon').value.trim();
+
+      if (!id || !name) {
+        showToast('请填写必填项', 'error');
+        return;
+      }
+
+      const categoryData = { originalId, id, name, icon };
+
+      try {
+        const response = await fetch('/api/categories', {
+          method: originalId ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(categoryData)
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          showToast(originalId ? '分类已更新' : '分类已添加');
+          closeCategoryModal();
+          loadData();
+        } else {
+          showToast(result.error || '保存失败', 'error');
+        }
+      } catch (error) {
+        showToast('保存失败', 'error');
+      }
+    }
+
+    // ========== 确认框 ==========
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.remove('active');
+    }
+
+    // ========== 提示框 ==========
+
+    function showToast(message, type = 'success') {
+      const toast = document.createElement('div');
+      toast.className = 'toast' + (type === 'error' ? ' error' : '');
+      toast.innerHTML = `<span>${type === 'success' ? '✅' : '❌'}</span><span>${message}</span>`;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+  </script>
+</body>
+</html>

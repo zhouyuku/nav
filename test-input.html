@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>输入测试</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+      padding: 20px;
+      direction: ltr;
+      text-align: left;
+    }
+    .test-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      background: #ffffff;
+      direction: ltr;
+      text-align: left;
+      margin-bottom: 20px;
+    }
+    .info {
+      background: #f8fafc;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="info">
+    <h2>输入测试页面</h2>
+    <p>请在下面的输入框中输入"GZHTOOL"，看看显示是否正常</p>
+  </div>
+  
+  <div>
+    <label>测试输入框1：</label>
+    <input type="text" class="test-input" id="input1" placeholder="请输入GZHTOOL">
+  </div>
+  
+  <div>
+    <label>测试输入框2（带事件监听）：</label>
+    <input type="text" class="test-input" id="input2" placeholder="请输入GZHTOOL">
+  </div>
+  
+  <div>
+    <label>当前输入值：</label>
+    <div id="output" style="background: #fff; padding: 10px; border: 1px solid #ccc; min-height: 50px;"></div>
+  </div>
+
+  <script>
+    // 监听输入事件
+    document.getElementById('input1').addEventListener('input', function(e) {
+      document.getElementById('output').innerHTML = '输入框1: ' + e.target.value + '<br>';
+    });
+    
+    document.getElementById('input2').addEventListener('input', function(e) {
+      document.getElementById('output').innerHTML += '输入框2: ' + e.target.value + '<br>';
+    });
+    
+    // 检查浏览器设置
+    console.log('文档方向:', document.documentElement.dir);
+    console.log('body方向:', document.body.dir);
+    console.log('输入框1方向:', document.getElementById('input1').dir);
+    console.log('输入框2方向:', document.getElementById('input2').dir);
+  </script>
+</body>
+</html>
